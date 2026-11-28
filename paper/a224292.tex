@@ -1,0 +1,327 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Permutations avoiding 1234 with exactly one 1243: proof of the conjectured generating function of OEIS A224292},
+            pdfauthor={Sourabh Kumar Soni}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\occ}{\operatorname{occ}}
+\newcommand{\Av}{\operatorname{Av}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title[Permutations avoiding 1234 with exactly one 1243]{Permutations avoiding 1234 with exactly one occurrence of 1243:\\ a proof of the conjectured generating function of OEIS A224292}
+\author{Sourabh Kumar Soni}
+\date{November 2026}
+
+
+
+\begin{document}
+\begin{abstract}
+Let $a(n)$ be the number of permutations of length $n$ that avoid the pattern $1234$ and contain
+exactly one occurrence of $1243$ (OEIS A224292). We prove the generating function conjectured in
+November 2026:
+\[
+\sum_{n\ge1}a(n)x^n=\frac{1-10x+29x^2-24x^3+4x^4-(1-7x+12x^2-4x^3)\sqrt{1-6x+x^2}}{8x^2}.
+\]
+As consequences we obtain the two conjectured D-finite recurrences and the conjectured asymptotic
+formula $a(n)\sim (3-\sqrt2)(1+\sqrt2)^{2n-1}/(\sqrt{\pi}\,2^{5/4}n^{3/2})$. We also show that the
+number of permutations avoiding $1243$ with exactly one occurrence of $1234$ has the same generating
+function. The proof uses a two-layer generating tree, obtained by inserting the maximum entry, and
+the kernel method.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A permutation $\sigma$ \emph{contains} a pattern $\tau$ if some subsequence of $\sigma$ is order-isomorphic
+to $\tau$. Each such subsequence is an \emph{occurrence} of $\tau$, and $\occ_\tau(\sigma)$ is the number of
+occurrences. Counting permutations with a prescribed number of occurrences of patterns is a classical
+theme. Nakamura~\cite{Nak} developed functional-equation algorithms for such counts. Let $c_{r,s}(n)$ be the
+number of permutations of length $n$ with exactly $r$ occurrences of $1234$ and exactly $s$ occurrences
+of $1243$. It is classical that $c_{0,0}(n)$ is the large Schr\"oder number $r_{n-1}$~\cite{Kremer}.
+Nakamura computed many terms of $c_{0,1}$ and wrote that it is ``almost certainly'' P-recursive, but did
+not determine it.
+
+The sequence $a(n)=c_{0,1}(n)$ is entry A224292 of the OEIS~\cite{OEIS}:
+\[
+(a(n))_{n\ge 4}=1,\ 10,\ 71,\ 444,\ 2617,\ 14958,\ 84063,\ 467960,\ \dots
+\]
+In November 2026 the following were added to that entry as conjectures (by P.~F.~Pereira and V.~Kotesovec):
+\begin{enumerate}
+\item[(C1)] the algebraic generating function of Theorem~\ref{thm:main};
+\item[(C2)] $3(n+2)(n-4)a(n)-(17n^2-58n+75)a(n-1)-3(n^2-8n+18)a(n-2)+(n-3)(n-5)a(n-3)=0$;
+\item[(C3)] $(n-4)(n+2)(14n-37)a(n)=6(14n^3-86n^2+185n-140)a(n-1)-(n-4)(n-2)(14n-23)a(n-2)$ for $n\ge3$;
+\item[(C4)] $a(n)\sim (3-\sqrt2)(1+\sqrt2)^{2n-1}/(\sqrt\pi\,2^{5/4}n^{3/2})$.
+\end{enumerate}
+The entry also states, without proof, that
+\begin{enumerate}
+\item[(C5)] $a(n)$ equals the number of permutations of length $n$ that avoid $1243$ and contain exactly one $1234$.
+\end{enumerate}
+
+\begin{theorem}\label{thm:main}
+Let $G(x)=\sum_{n\ge1}a(n)x^n$ and $R=\sqrt{1-6x+x^2}$. Then
+\[
+G(x)=\frac{1-10x+29x^2-24x^3+4x^4-(1-7x+12x^2-4x^3)R}{8x^2}.
+\]
+Consequently (C1)--(C5) hold.
+\end{theorem}
+
+\section{Reduction and the effect of inserting the maximum}
+
+The reverse-complement map $\mathrm{rc}(\sigma)_i=n+1-\sigma_{n+1-i}$ is a bijection of $S_n$. It sends
+occurrences of $\tau$ bijectively to occurrences of $\mathrm{rc}(\tau)$. Since $\mathrm{rc}(1234)=1234$ and
+$\mathrm{rc}(1243)=2134$,
+\begin{align*}
+a(n)&=\#\{\sigma\in S_n:\occ_{1234}(\sigma)=0,\ \occ_{2134}(\sigma)=1\},\\
+\text{(count in C5)}&=\#\{\sigma\in S_n:\occ_{2134}(\sigma)=0,\ \occ_{1234}(\sigma)=1\}.
+\end{align*}
+The point is that $1234$ and $2134$ both end with their largest letter.
+
+For a word $w=w_1\cdots w_m$ of distinct integers, let $\lambda_w(i)=\#\{h<i:w_h<w_i\}$. An occurrence of
+$123$ or $213$ in $w$ is a triple $h<h'<i$ with $w_h,w_{h'}<w_i$. It is a $123$ if $w_h<w_{h'}$ and a $213$
+otherwise. Hence
+\begin{equation}\label{eq:sum}
+\occ_{123}(w)+\occ_{213}(w)=\sum_i\binom{\lambda_w(i)}{2}.
+\end{equation}
+We call $w$ \emph{good} if $\lambda_w(i)\le1$ for all $i$, i.e.\ $w\in\Av(123,213)$. The value
+$\lambda_w(i)$ depends only on $w_1\cdots w_i$; also $\lambda_w(1)=0$ and $\lambda_w(2)\le1$.
+
+For $\pi\in S_n$ and a \emph{slot} $q\in\{0,\dots,n\}$, let
+$\pi^{(q)}=\pi_1\cdots\pi_q\,(n{+}1)\,\pi_{q+1}\cdots\pi_n$. Every $\sigma\in S_{n+1}$ is $\pi^{(q)}$ for a unique
+pair $(\pi,q)$: delete the entry $n+1$.
+
+\begin{lemma}\label{lem:ins}
+For all $\pi\in S_n$ and $0\le q\le n$,
+\[
+\occ_{1234}(\pi^{(q)})=\occ_{1234}(\pi)+\occ_{123}(\pi_1\cdots\pi_q),\qquad
+\occ_{2134}(\pi^{(q)})=\occ_{2134}(\pi)+\occ_{213}(\pi_1\cdots\pi_q).
+\]
+\end{lemma}
+\begin{proof}
+Occurrences that avoid $n+1$ are the occurrences in $\pi$. In an occurrence that uses $n+1$, that entry
+plays the letter $4$, which is the last letter of both patterns. So the other three entries lie in
+$\pi_1\cdots\pi_q$ and form a $123$ (respectively a $213$).
+\end{proof}
+
+Let $L^0_n=\Av_n(1234,2134)$, and let $L^1_n$ be the set of $\pi\in S_n$ with $\occ_{1234}(\pi)=0$ and
+$\occ_{2134}(\pi)=1$. Occurrence counts do not decrease under insertion of the maximum. So Lemma~\ref{lem:ins}
+gives the following, where $(\alpha,\beta)=(\occ_{123},\occ_{213})(\pi_1\cdots\pi_q)$:
+\begin{equation}\label{eq:layers}
+\begin{aligned}
+\pi^{(q)}\in L^0 &\iff \pi\in L^0\text{ and }(\alpha,\beta)=(0,0),\\
+\pi^{(q)}\in L^1 &\iff \bigl[\pi\in L^1\text{ and }(\alpha,\beta)=(0,0)\bigr]\text{ or }\bigl[\pi\in L^0\text{ and }(\alpha,\beta)=(0,1)\bigr].
+\end{aligned}
+\end{equation}
+
+\section{The generating tree}
+
+\begin{definition}
+For $\pi\in S_n$ with $n\ge1$:
+\begin{itemize}
+\item $t(\pi)$ is the largest $p$ such that $\pi_1\cdots\pi_p$ is good. Since goodness is closed under
+taking prefixes, the prefixes of lengths $0,\dots,t$ are good and the longer ones are not.
+Also $t\ge\min(n,2)$, and if $t<n$ then $\pi_{t+1}$ is the first entry with $\lambda\ge2$. Put
+$k(\pi)=t(\pi)+1$, the number of \emph{active slots}.
+\item $O(\pi)$ is the set of slots $p$ with $(\occ_{123},\occ_{213})(\pi_1\cdots\pi_p)=(0,1)$ (\emph{one-slots}).
+\item $\varepsilon(\pi)=1$ if $\pi_1>\pi_2$ and $\varepsilon(\pi)=0$ otherwise ($n\ge2$).
+\end{itemize}
+\end{definition}
+
+\begin{lemma}\label{lem:O}
+$O(\pi)=\{t+1,\dots,t+u\}$ for some integer $u=u(\pi)\ge0$. Moreover, $u\ge1$ if and only if $t<n$,
+$\lambda(t+1)=2$, and the two entries smaller than $\pi_{t+1}$ to its left occur in decreasing order. In that
+case $u-1$ is the number of entries $\pi_{t+2},\pi_{t+3},\dots$ with $\lambda\le1$ before the next entry with
+$\lambda\ge2$ (or before the end of $\pi$).
+\end{lemma}
+\begin{proof}
+By \eqref{eq:sum}, $(\occ_{123},\occ_{213})(\pi_1\cdots\pi_p)=(0,1)$ means three things. Exactly one
+index $i\le p$ has $\lambda(i)=2$, all other indices have $\lambda\le1$, and the two smaller entries to
+the left of $\pi_i$ form a descent, so the resulting triple is a $213$. Such a prefix is not good, so
+$p>t$, and its unique index with $\lambda\ge2$ must be the first such index of $\pi$, namely $t+1$. The
+statement follows.
+\end{proof}
+
+\begin{lemma}\label{lem:children}
+Let $\pi\in S_n$ with $n\ge1$, $t=t(\pi)$, $u=u(\pi)$, and $\sigma=\pi^{(q)}$.
+\begin{enumerate}
+\item If $q\in\{0,1\}$, then $t(\sigma)=t+1$ and $u(\sigma)=u$; also $\varepsilon(\sigma)=1$ if $q=0$ and
+$\varepsilon(\sigma)=0$ if $q=1$.
+\item If $2\le q\le t$, then $t(\sigma)=q$ and $\varepsilon(\sigma)=\varepsilon(\pi)$. Moreover $u(\sigma)=t-1$
+if $q=2$ and $\varepsilon(\pi)=1$, and $u(\sigma)=0$ otherwise.
+\item If $q\in O(\pi)$, then $t(\sigma)=t$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The entry $n+1$ is larger than every old entry, so each old entry keeps its $\lambda$-value in $\sigma$, and
+$\lambda_\sigma(n{+}1)=q$. Thus the $\lambda$-sequence of $\sigma$ is that of $\pi$ with the value $q$ inserted at
+position $q+1$.
+
+(1) The inserted value is at most $1$. So the first entry with $\lambda\ge2$ is still $\pi_{t+1}$ (if
+$t<n$), now at position $t+2$, and $t(\sigma)=t+1$. Its two smaller left neighbours are the same entries in
+the same order, and the entries after it and their $\lambda$-values are unchanged. Since $q\le1\le t$, the new
+entry lies before $\pi_{t+1}$. By Lemma~\ref{lem:O}, $u(\sigma)=u$. The first two entries of $\sigma$ are
+$(n{+}1)\pi_1$ or $\pi_1(n{+}1)$.
+
+(2) The entries $\pi_1,\dots,\pi_q$ have $\lambda\le1$ because $q\le t$, and $n+1$ has $\lambda=q\ge2$. So $n+1$
+is the first entry of $\sigma$ with $\lambda\ge2$, and $t(\sigma)=q$. If $q\ge3$, then $\lambda(n{+}1)\ge3$ and
+$u(\sigma)=0$ by Lemma~\ref{lem:O}. If $q=2$, the smaller entries to the left of $n+1$ are $\pi_1,\pi_2$, so
+$u(\sigma)\ge1$ if and only if $\pi_1>\pi_2$. In that case the entries after $n+1$ are
+$\pi_3,\dots,\pi_t$, all with $\lambda\le1$, followed by $\pi_{t+1}$, which has $\lambda\ge2$, if $t<n$. Hence
+$u(\sigma)=1+(t-2)$. The first two entries are unchanged.
+
+(3) The entries $\pi_1,\dots,\pi_{t+1}$ come before $n+1$, are unchanged, and $\lambda(\pi_{t+1})\ge2$.
+\end{proof}
+
+Combining \eqref{eq:layers} with Lemmas~\ref{lem:O} and~\ref{lem:children}, we label nodes of $L^0$ by
+$(k,u,\varepsilon)$ and nodes of $L^1$ by $k$. The succession rules are:
+\begin{align*}
+L^0:\ (k,u,\varepsilon)&\to (k{+}1,u,1),\ (k{+}1,u,0),\ (3,\varepsilon(k{-}2),\varepsilon),\ (4,0,\varepsilon),\dots,(k,0,\varepsilon)
+\ \text{ in }L^0,\\
+&\phantom{\to}\ \text{and } u \text{ children labelled } (k) \text{ in } L^1;\\
+L^1:\ (k)&\to (k{+}1),\ (k{+}1),\ (3),\ (4),\dots,(k).
+\end{align*}
+The root is $\pi=1$ with $k=2$ and $u=0$. Its children $21$ and $12$ have labels $(3,0,1)$ and $(3,0,0)$. For
+$n\ge2$ we have $t\ge2$, so the slot $q=2$ always exists. Forgetting $u$ and $\varepsilon$, the $L^0$ rule is the
+classical Schr\"oder tree $(k)\to(k{+}1)(k{+}1)(3)\cdots(k)$.
+
+\section{Generating functions and the kernel method}
+
+All series below lie in $\Q[s,v][[x]]$; that is, the coefficient of each $x^n$ is a polynomial. Put
+\[
+A_\varepsilon(s,v)=\sum_{n\ge2}\ \sum_{\substack{\pi\in L^0_n\\ \varepsilon(\pi)=\varepsilon}}x^ns^{k(\pi)}v^{u(\pi)},\quad A=A_0+A_1,\quad
+B(s)=A(s,1),\quad H(s)=\sum_{n\ge1}\sum_{\pi\in L^1_n}x^ns^{k(\pi)},
+\]
+so that $G(x)=H(1)$. Using $\sum_{m=a}^k s^m=(s^a-s^{k+1})/(1-s)$, the succession rules give
+\begin{align*}
+A_1(s,v)&=x^2s^3+xs\,A(s,v)+xs^3v^{-2}A_1(v,1)+\frac{x\bigl(s^4A_1(1,1)-sA_1(s,1)\bigr)}{1-s},\\
+A_0(s,v)&=x^2s^3+xs\,A(s,v)+xs^3A_0(1,1)+\frac{x\bigl(s^4A_0(1,1)-sA_0(s,1)\bigr)}{1-s},\\
+H(s)&=x\,\partial_vA(s,v)\big|_{v=1}+2xs\,H(s)+\frac{x\bigl(s^3H(1)-sH(s)\bigr)}{1-s}.
+\end{align*}
+Here $xs^3v^{-2}A_1(v,1)$ collects the $q=2$ children of parents with $\varepsilon=1$. Every such parent has
+$k\ge3$, so this is a power series.
+
+Substituting for $s$ a series $\varphi(x)\in\Q[[x]]$ is a well-defined ring homomorphism $\Q[s][[x]]\to\Q[[x]]$,
+because the $n$-th term still has $x$-order at least $n$. We use the series
+\[
+s_0=\frac{1+x-R}{4x}=1+x+3x^2+11x^3+\cdots,
+\]
+which is the root in $\Q[[x]]$ of the kernel $K(s)=1-s-xs+2xs^2$.
+
+\subsection*{Step 1: Schr\"oder part}
+Adding the two equations at $v=1$ and multiplying by $1-s$ gives
+$B(s)K(s)=2x^2s^3(1-s)+xs^3B(1)$. Setting $s=s_0$ gives
+\[
+B(1)=-2x(1-s_0)=\tfrac12(1-3x-R)=2x^2+6x^3+22x^4+90x^5+\cdots.
+\]
+
+\subsection*{Step 2: symmetry at $v=1$}
+At $v=1$, both $A_0(s,1)$ and $A_1(s,1)$ satisfy
+\[
+Y(s)=x^2s^3+xsB(s)+xs^3Y(1)+\frac{x\bigl(s^4Y(1)-sY(s)\bigr)}{1-s}.
+\]
+The right-hand side determines the coefficient of $x^n$ in $Y$ from lower coefficients, so the solution is
+unique. Hence $A_0(s,1)=A_1(s,1)=B(s)/2$.
+
+\subsection*{Step 3: the $u$-weight}
+Let $D(s)=\partial_vA(s,v)|_{v=1}$. Differentiating in $v$ at $v=1$ (only the terms $xsA(s,v)$ and
+$xs^3v^{-2}A_1(v,1)$ depend on $v$) gives
+\[
+D(s)=2xs\,D(s)+xs^3c,\qquad c=\frac{d}{ds}A_1(s,1)\Big|_{s=1}-2A_1(1,1)=\sum_{\substack{\pi\in L^0,\ \varepsilon(\pi)=1}}(k(\pi)-2)x^{n},
+\]
+so $D(s)=xs^3c/(1-2xs)$. By Step~2, $c=\tfrac12B'(1)-B(1)$. Differentiating the identity of Step~1 in $s$ at $s=1$ gives
+\[
+c=\frac{1-5x+2x^2-(1-2x)R}{4x}=x^2+5x^3+23x^4+107x^5+\cdots.
+\]
+
+\subsection*{Step 4: layer one}
+Multiplying the equation for $H$ by $1-s$ gives
+$H(s)K(s)=(1-s)\,\dfrac{x^2s^3c}{1-2xs}+xs^3H(1)$. This is the same kernel, and setting $s=s_0$ gives
+\[
+G(x)=H(1)=-\frac{x(1-s_0)\,c}{1-2xs_0}.
+\]
+Substituting $s_0$ and $c$ and rationalising gives the formula of Theorem~\ref{thm:main}:
+\[
+G(x)=x^4+10x^5+71x^6+444x^7+2617x^8+14958x^9+\cdots.
+\]
+This proves (C1).
+
+\section{Consequences}
+
+\begin{corollary}[C2, C3]
+Both recurrences hold for all $n$, with $a(m)=0$ for $m\le0$.
+\end{corollary}
+\begin{proof}
+For a recurrence $\sum_ip_i(n)a(n-i)=0$, put $L=\sum_ix^ip_i(\theta+i)$ with $\theta=x\frac{d}{dx}$. Then
+$[x^n]\,LG=\sum_ip_i(n)a(n-i)$. Applying $L$ to the closed form of $G$ gives $LG=0$ identically for both
+recurrences; this is a direct (computer-checked) symbolic computation.
+\end{proof}
+
+\begin{corollary}[C4]
+$a(n)\sim\dfrac{3-\sqrt2}{\sqrt\pi\,2^{5/4}}\,(1+\sqrt2)^{2n-1}n^{-3/2}$.
+\end{corollary}
+\begin{proof}
+We have $1-6x+x^2=(1-x/\rho)(1-\rho x)$ with $\rho=3-2\sqrt2=(1+\sqrt2)^{-2}$. The function $G$ is analytic in
+a $\Delta$-domain at $\rho$: its only finite singularities are $\rho$ and $1/\rho$, and $x=0$ is removable.
+Near $\rho$,
+\[
+G=(\text{analytic})-\frac{Q(x)\sqrt{1-\rho x}}{8x^2}\sqrt{1-x/\rho},\qquad Q=1-7x+12x^2-4x^3.
+\]
+By the transfer theorem of Flajolet and Odlyzko~\cite{FS},
+$[x^n]\sqrt{1-x/\rho}\sim-\rho^{-n}n^{-3/2}/(2\sqrt\pi)$. Hence
+\[
+a(n)\sim\frac{Q(\rho)\sqrt{1-\rho^2}}{16\sqrt\pi\,\rho^2}\,\rho^{-n}n^{-3/2}.
+\]
+A direct computation shows that this constant equals $(3-\sqrt2)/((1+\sqrt2)\sqrt\pi\,2^{5/4})\approx0.1558140381$.
+\end{proof}
+
+\begin{corollary}[C5]
+The number of permutations of length $n$ that avoid $1243$ and contain exactly one $1234$ is $a(n)$.
+\end{corollary}
+\begin{proof}
+After reverse-complement we count $\Av(2134)$ with exactly one $1234$. Then \eqref{eq:layers} holds with the
+one-slot condition $(\alpha,\beta)=(1,0)$. Lemma~\ref{lem:O} holds with ``decreasing'' replaced by
+``increasing''. Lemma~\ref{lem:children} holds with the $q=2$ rule ``$u(\sigma)=t-1$ if and only if
+$\varepsilon(\pi)=0$''. The functional equations change only in that the $v^{-2}$ term moves to the
+$A_0$ equation. So the $u$-weight constant becomes $\frac{d}{ds}A_0(s,1)|_{s=1}-2A_0(1,1)$, which equals $c$
+by Step~2. Everything else is unchanged.
+\end{proof}
+
+\section{Computational verification}
+
+Independent checks, all of which passed:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Check & Range\\
+\midrule
+Every succession rule of Lemmas~\ref{lem:O}--\ref{lem:children}, on every node of $L^0$ and $L^1$ & $n\le10$\\
+Layers versus direct pattern counting over all of $S_n$ & $n\le8$\\
+Generating tree versus the OEIS b-file, for both A224292 and (C5) & $n\le44$\\
+Kernel-method solution minus the conjectured g.f. & $=0$ exactly\\
+Recurrence operators applied to $G$ & $=0$ exactly\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $n=10$ the rule check covers $206{,}098$ nodes of $L^0$ and $84{,}063$ nodes of $L^1$. The scripts
+accompany this note in the same repository.
+
+\begin{thebibliography}{9}
+\bibitem{FS} P.~Flajolet and R.~Sedgewick, \emph{Analytic Combinatorics}, Cambridge University Press, 2009.
+\bibitem{Kremer} D.~Kremer, Permutations with forbidden subsequences and a generalized Schr\"oder number,
+\emph{Discrete Math.} 218 (2000), 121--130.
+\bibitem{Nak} B.~Nakamura, Approaches for enumerating permutations with a prescribed number of occurrences
+of patterns, arXiv:1301.5080, 2013.
+\bibitem{OEIS} OEIS Foundation Inc., The On-Line Encyclopedia of Integer Sequences, sequence A224292,
+\url{https://oeis.org/A224292}.
+\end{thebibliography}
+
+\end{document}
